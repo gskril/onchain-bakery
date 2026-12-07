@@ -1,7 +1,7 @@
 {
   "name": "onchain-bakery",
   "private": true,
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "web:dev": "pnpm --filter web dev",
     "web:build": "pnpm --filter web build",
@@ -14,7 +14,7 @@
   },
   "engines": {
     "node": ">=24.22.1 <25 || >=26.12.1 <27",
-    "pnpm": ">=12"
+    "pnpm": ">=12.26.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

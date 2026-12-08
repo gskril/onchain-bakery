@@ -1,7 +1,11 @@
-import { loadFixture } from '@nomicfoundation/hardhat-toolbox-viem/network-helpers'
-import { expect } from 'chai'
-import hre from 'hardhat'
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { network } from 'hardhat'
 import { type Address, encodeAbiParameters, keccak256, toHex } from 'viem'
+
+const { viem, networkHelpers } = await network.create()
+const { loadFixture } = networkHelpers
+const publicClient = await viem.getPublicClient()
 
 // These are not the real constructor arguments, just placeholders
 // Hardhat throws an `Unknown account` error if we use the real addresses
@@ -15,7 +19,7 @@ const MANAGER_ROLE = keccak256(toHex('MANAGER_ROLE'))
 const SIGNER_ROLE = keccak256(toHex('SIGNER_ROLE'))
 
 const deploy = async () => {
-  const breadContract = await hre.viem.deployContract('Bread', [
+  const breadContract = await viem.deployContract('Bread', [
     owner, // _owner
     manager, // _manager
     signer, // _signer
@@ -48,7 +52,7 @@ const signOrder = async ({
     ]
   )
 
-  const viemClient = await hre.viem.getWalletClient(signer)
+  const viemClient = await viem.getWalletClient(signer)
 
   const signedMessage = await viemClient.signMessage({
     message: { raw: messageToSign },
@@ -69,7 +73,7 @@ describe('Bread.sol tests', () => {
   it('should let owner increase inventory, and disallow non-owners', async () => {
     const { breadContract } = await loadFixture(deploy)
     const [quantityBefore] = await breadContract.read.inventory([1n])
-    expect(quantityBefore).to.equal(0n)
+    assert.equal(quantityBefore, 0n)
 
     // Owner increases inventory
     await breadContract.write.updateInventory([[1n], [1n], [1000n]], {
@@ -85,12 +89,15 @@ describe('Bread.sol tests', () => {
     )
 
     // Non-owner should not be able to increase inventory
-    await expect(strangerUpdateInventoryCall).to.be.rejectedWith(
-      `AccessControlUnauthorizedAccount("${customer}", "${SIGNER_ROLE}")`
+    await viem.assertions.revertWithCustomErrorWithArgs(
+      strangerUpdateInventoryCall,
+      breadContract,
+      'AccessControlUnauthorizedAccount',
+      [customer, SIGNER_ROLE]
     )
 
     const [quantityAfter] = await breadContract.read.inventory([1n])
-    expect(quantityAfter).to.equal(1n)
+    assert.equal(quantityAfter, 1n)
   })
 
   it('should revert when minting with no inventory', async () => {
@@ -101,7 +108,7 @@ describe('Bread.sol tests', () => {
       { account: signer }
     )
 
-    await expect(adminOrderCall).to.be.rejected
+    await viem.assertions.revert(adminOrderCall)
   })
 
   it('should mint with sufficient funds', async () => {
@@ -123,10 +130,10 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    await expect(buyBreadCall).to.be.fulfilled
+    await buyBreadCall
 
     const balanceOf = await breadContract.read.balanceOf([customer, 1n])
-    expect(balanceOf).to.be.equal(1n)
+    assert.equal(balanceOf, 1n)
   })
 
   it('should revert when mint with insufficient funds', async () => {
@@ -148,7 +155,11 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    await expect(buyBreadCall).to.rejectedWith('InsufficientValue()')
+    await viem.assertions.revertWithCustomError(
+      buyBreadCall,
+      breadContract,
+      'InsufficientValue'
+    )
   })
 
   it('should return true for canOrder() when signature is valid', async () => {
@@ -163,7 +174,7 @@ describe('Bread.sol tests', () => {
       encodedMessageAndData,
     ])
 
-    expect(canOrder).to.be.true
+    assert.equal(canOrder, true)
   })
 
   it('should return false for canOrder() when signature is invalid/expired', async () => {
@@ -178,7 +189,7 @@ describe('Bread.sol tests', () => {
       encodedMessageAndData,
     ])
 
-    expect(canOrder).to.be.false
+    assert.equal(canOrder, false)
   })
 
   it('should get discount from credit', async () => {
@@ -188,14 +199,14 @@ describe('Bread.sol tests', () => {
     })
 
     const [beforePrice] = await breadContract.read.price([customer, [1n], [1n]])
-    expect(beforePrice).to.equal(1000n)
+    assert.equal(beforePrice, 1000n)
 
     await breadContract.write.addCredit([customer, 10000000n], {
       account: signer,
     })
 
     const [afterPrice] = await breadContract.read.price([customer, [1n], [1n]])
-    expect(afterPrice).to.equal(0n)
+    assert.equal(afterPrice, 0n)
   })
 
   it('should get credit from overpaying', async () => {
@@ -214,7 +225,7 @@ describe('Bread.sol tests', () => {
     )
 
     const credit = await breadContract.read.credit([signer])
-    expect(credit).to.equal(1000n)
+    assert.equal(credit, 1000n)
   })
 
   it('should reduce credit after using it, and avoid an infinite bread glitch', async () => {
@@ -233,7 +244,7 @@ describe('Bread.sol tests', () => {
     await breadContract.write.addCredit([customer, 2000n], { account: signer })
 
     const creditBefore = await breadContract.read.credit([customer])
-    expect(creditBefore).to.equal(2000n)
+    assert.equal(creditBefore, 2000n)
 
     // Get the price of an order to buy all 5 breads
     const [price, discount] = await breadContract.read.price([
@@ -243,8 +254,8 @@ describe('Bread.sol tests', () => {
     ])
 
     // Expect the price to be 3000 wei and the discount to be 2000 wei
-    expect(price).to.equal(3000n)
-    expect(discount).to.equal(2000n)
+    assert.equal(price, 3000n)
+    assert.equal(discount, 2000n)
 
     // Place an order for the quoted price after discount
     await breadContract.write.buyBread(
@@ -254,7 +265,7 @@ describe('Bread.sol tests', () => {
 
     // Credit should be reduced to 0 since it was all used
     const creditAfter = await breadContract.read.credit([customer])
-    expect(creditAfter).to.equal(0n)
+    assert.equal(creditAfter, 0n)
   })
 
   it('should revoke a token', async () => {
@@ -275,14 +286,14 @@ describe('Bread.sol tests', () => {
     )
 
     const balanceOfBefore = await breadContract.read.balanceOf([customer, 1n])
-    expect(balanceOfBefore).to.equal(1n)
+    assert.equal(balanceOfBefore, 1n)
 
     await breadContract.write.revokeOrder([customer, 1n, 1n], {
       account: signer,
     })
 
     const balanceOfAfter = await breadContract.read.balanceOf([customer, 1n])
-    expect(balanceOfAfter).to.equal(0n)
+    assert.equal(balanceOfAfter, 0n)
   })
 
   it('should let owner withdraw ETH and block non-owners', async () => {
@@ -307,17 +318,17 @@ describe('Bread.sol tests', () => {
     )
 
     // Check the balance of the owner
-    const beforeBalance = await (await hre.viem.getPublicClient()).getBalance({
+    const beforeBalance = await publicClient.getBalance({
       address: manager,
     })
 
     // Check the balance of the contract
-    const contractBalance = await (await hre.viem.getPublicClient()).getBalance(
-      { address: breadContract.address }
-    )
+    const contractBalance = await publicClient.getBalance({
+      address: breadContract.address,
+    })
 
     // The contract should have collected the price of the bread
-    expect(contractBalance).to.equal(price)
+    assert.equal(contractBalance, price)
 
     // Have the customer attempt to withdraw the funds
     const withdrawCall = breadContract.write.withdraw([customer, price], {
@@ -325,21 +336,24 @@ describe('Bread.sol tests', () => {
     })
 
     // The customer should not be able to withdraw the funds
-    await expect(withdrawCall).to.be.rejectedWith(
-      `AccessControlUnauthorizedAccount("${customer}", "${MANAGER_ROLE}")`
+    await viem.assertions.revertWithCustomErrorWithArgs(
+      withdrawCall,
+      breadContract,
+      'AccessControlUnauthorizedAccount',
+      [customer, MANAGER_ROLE]
     )
 
     // Withdraw the funds to the owner
     await breadContract.write.withdraw([manager, price], { account: manager })
 
     // Check the balance of the owner after the withdrawal
-    const afterBalance = await (await hre.viem.getPublicClient()).getBalance({
+    const afterBalance = await publicClient.getBalance({
       address: manager,
     })
 
     // The owner should have more funds after the withdrawal
     // It's not exactly the price of the bread because of gas fees
-    expect(Number(afterBalance)).to.be.gt(Number(beforeBalance))
+    assert.ok(afterBalance > beforeBalance)
   })
 
   it('should return the inventory in a batch', async () => {
@@ -357,7 +371,7 @@ describe('Bread.sol tests', () => {
       [1n, 2n, 3n],
     ])
 
-    expect(batchInventory).to.deep.equal([
+    assert.deepEqual(batchInventory, [
       { quantity: 1n, price: 1000n },
       { quantity: 1n, price: 1000n },
       { quantity: 1n, price: 1000n },
@@ -374,7 +388,11 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    await expect(updateInventoryCall).to.be.rejectedWith('InvalidInput()')
+    await viem.assertions.revertWithCustomError(
+      updateInventoryCall,
+      breadContract,
+      'InvalidInput'
+    )
   })
 
   it('should mint multiple NFTs', async () => {
@@ -404,14 +422,14 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    await expect(buyBreadsCall).to.be.fulfilled
+    await buyBreadsCall
 
     const balanceOf = await breadContract.read.balanceOfBatch([
       [customer, customer],
       [1n, 2n],
     ])
 
-    expect(balanceOf).to.be.deep.equal([1n, 1n])
+    assert.deepEqual(balanceOf, [1n, 1n])
   })
 
   it('should revert when trying to use the same claimId twice', async () => {
@@ -433,7 +451,7 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    await expect(breadBuyCall).to.be.fulfilled
+    await breadBuyCall
 
     const buyBreadCall2 = breadContract.write.buyBread(
       [customer, [1n], [1n], encodedMessageAndData],
@@ -443,10 +461,14 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    await expect(buyBreadCall2).to.be.rejectedWith('Unauthorized()')
+    await viem.assertions.revertWithCustomError(
+      buyBreadCall2,
+      breadContract,
+      'Unauthorized'
+    )
 
     const balanceOf = await breadContract.read.balanceOf([customer, 1n])
-    expect(balanceOf).to.be.equal(1n)
+    assert.equal(balanceOf, 1n)
   })
 
   it('should let the DEFAULT_ADMIN_ROLE update other roles', async () => {
@@ -454,14 +476,14 @@ describe('Bread.sol tests', () => {
     const DEFAULT_ADMIN_ROLE = await breadContract.read.DEFAULT_ADMIN_ROLE()
 
     const roleAdmin = await breadContract.read.getRoleAdmin([MANAGER_ROLE])
-    expect(roleAdmin).to.be.equal(DEFAULT_ADMIN_ROLE)
+    assert.equal(roleAdmin, DEFAULT_ADMIN_ROLE)
 
     const isOwnerDefaultAdmin = await breadContract.read.hasRole([
       DEFAULT_ADMIN_ROLE,
       owner,
     ])
 
-    expect(isOwnerDefaultAdmin).to.be.true
+    assert.equal(isOwnerDefaultAdmin, true)
 
     // Have a random customer try to update the manager role
     const invalidUpdateRoleCall = breadContract.write.grantRole(
@@ -469,8 +491,11 @@ describe('Bread.sol tests', () => {
       { account: customer }
     )
 
-    await expect(invalidUpdateRoleCall).to.be.rejectedWith(
-      `AccessControlUnauthorizedAccount("${customer}", "${DEFAULT_ADMIN_ROLE}")`
+    await viem.assertions.revertWithCustomErrorWithArgs(
+      invalidUpdateRoleCall,
+      breadContract,
+      'AccessControlUnauthorizedAccount',
+      [customer, DEFAULT_ADMIN_ROLE]
     )
 
     // Have the owner update the manager role
@@ -481,12 +506,12 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    await expect(updateRoleCall).to.be.fulfilled
+    await updateRoleCall
 
     const isNewAddressManager = await breadContract.read.hasRole([
       MANAGER_ROLE,
       customer,
     ])
-    expect(isNewAddressManager).to.be.true
+    assert.equal(isNewAddressManager, true)
   })
 })

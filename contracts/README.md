@@ -51,7 +51,7 @@ cd contracts
 pnpm test
 ```
 
-To deploy or verify, create a `.env` file with a real `DEPLOYER_KEY` and `BASESCAN_API_KEY`.
+To deploy or verify, create a `.env` file with a real `DEPLOYER_KEY` and `ETHERSCAN_API_KEY` (an Etherscan V2 key, which covers Base).
 
 ```bash
 cp .env.example .env

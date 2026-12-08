@@ -1,6 +1,5 @@
 'use client'
 
-import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { breadContract } from 'shared/contracts'
 import {
   formatEther,
@@ -12,12 +11,13 @@ import {
 } from 'viem'
 import { usePublicClient, useWriteContract } from 'wagmi'
 
+import { ConnectButton } from '@/components/ConnectWallet'
 import { Form } from '@/components/Form'
 import { useEvents } from '@/hooks/useEvents'
 import { wagmiConfig } from '@/lib/web3'
 
 export default function AdminPage() {
-  const { data: hash, writeContract } = useWriteContract()
+  const { data: hash, mutate: writeContract } = useWriteContract()
   const viemClient = usePublicClient({ config: wagmiConfig })
   const { data: events } = useEvents(hash)
 
@@ -27,7 +27,7 @@ export default function AdminPage() {
         <h2 className="font-pangram mb-2 text-xl font-extrabold">
           Admin panel
         </h2>
-        <ConnectButton showBalance={false} />
+        <ConnectButton />
       </div>
 
       <div className="grid items-start gap-12 md:grid-cols-2">

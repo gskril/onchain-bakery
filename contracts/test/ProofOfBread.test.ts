@@ -1,7 +1,11 @@
-import { loadFixture } from '@nomicfoundation/hardhat-toolbox-viem/network-helpers'
-import { expect } from 'chai'
-import hre from 'hardhat'
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { network } from 'hardhat'
 import { type Address, encodeAbiParameters, toHex } from 'viem'
+
+const { viem, networkHelpers } = await network.create()
+const { loadFixture } = networkHelpers
+const publicClient = await viem.getPublicClient()
 
 // These are not the real constructor arguments, just placeholders
 // Hardhat throws an `Unknown account` error if we use the real addresses
@@ -11,7 +15,7 @@ const signer = '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC'
 const minter = '0x90F79bf6EB2c4f870365E785982E1f101E93b906'
 
 const deploy = async () => {
-  const proofOfBread = await hre.viem.deployContract('ProofOfBread', [
+  const proofOfBread = await viem.deployContract('ProofOfBread', [
     owner, // _owner
     signer, // _signer
     '0x0000000000000000000000000000000000000000', // _bread
@@ -43,7 +47,7 @@ const signOrder = async ({
     ]
   )
 
-  const viemClient = await hre.viem.getWalletClient(signer)
+  const viemClient = await viem.getWalletClient(signer)
 
   const signedMessage = await viemClient.signMessage({
     message: { raw: messageToSign },
@@ -73,7 +77,7 @@ describe('ProofOfBread.sol tests', () => {
       encodedMessageAndData,
     ])
 
-    expect(canOrder).to.be.true
+    assert.equal(canOrder, true)
   })
 
   it('should return false for canMint() when signature is invalid/expired', async () => {
@@ -88,7 +92,7 @@ describe('ProofOfBread.sol tests', () => {
       encodedMessageAndData,
     ])
 
-    expect(canOrder).to.be.false
+    assert.equal(canOrder, false)
   })
 
   it('should let the owner revoke a token', async () => {
@@ -104,14 +108,14 @@ describe('ProofOfBread.sol tests', () => {
     })
 
     const balanceOfBefore = await proofOfBread.read.balanceOf([minter, 1n])
-    expect(balanceOfBefore).to.equal(1n)
+    assert.equal(balanceOfBefore, 1n)
 
     await proofOfBread.write.revokeBread([[minter], [1n], [1n]], {
       account: owner,
     })
 
     const balanceOfAfter = await proofOfBread.read.balanceOf([minter, 1n])
-    expect(balanceOfAfter).to.equal(0n)
+    assert.equal(balanceOfAfter, 0n)
   })
 
   it('should let the signer revoke a token but not a random account', async () => {
@@ -127,7 +131,7 @@ describe('ProofOfBread.sol tests', () => {
     })
 
     const balanceOfBefore = await proofOfBread.read.balanceOf([minter, 1n])
-    expect(balanceOfBefore).to.equal(1n)
+    assert.equal(balanceOfBefore, 1n)
 
     const badRevokeCall = proofOfBread.write.revokeBread(
       [[minter], [1n], [1n]],
@@ -136,14 +140,18 @@ describe('ProofOfBread.sol tests', () => {
       }
     )
 
-    await expect(badRevokeCall).to.be.rejectedWith(`Unauthorized()`)
+    await viem.assertions.revertWithCustomError(
+      badRevokeCall,
+      proofOfBread,
+      'Unauthorized'
+    )
 
     await proofOfBread.write.revokeBread([[minter], [1n], [1n]], {
       account: signer,
     })
 
     const balanceOfAfter = await proofOfBread.read.balanceOf([minter, 1n])
-    expect(balanceOfAfter).to.equal(0n)
+    assert.equal(balanceOfAfter, 0n)
   })
 
   it('should let the owner withdraw ETH and block non-owners', async () => {
@@ -161,17 +169,17 @@ describe('ProofOfBread.sol tests', () => {
       account: minter,
     })
 
-    const beforeBalance = await (await hre.viem.getPublicClient()).getBalance({
+    const beforeBalance = await publicClient.getBalance({
       address: owner,
     })
 
     // Check the balance of the contract
-    const contractBalance = await (await hre.viem.getPublicClient()).getBalance(
-      { address: proofOfBread.address }
-    )
+    const contractBalance = await publicClient.getBalance({
+      address: proofOfBread.address,
+    })
 
     // The contract should have collected the tip amount
-    expect(contractBalance).to.equal(price)
+    assert.equal(contractBalance, price)
 
     // Have the minter attempt to withdraw the funds
     const withdrawCall = proofOfBread.write.withdraw([minter, price], {
@@ -179,21 +187,24 @@ describe('ProofOfBread.sol tests', () => {
     })
 
     // The minter should not be able to withdraw the funds
-    await expect(withdrawCall).to.be.rejectedWith(
-      `OwnableUnauthorizedAccount("${minter}")`
+    await viem.assertions.revertWithCustomErrorWithArgs(
+      withdrawCall,
+      proofOfBread,
+      'OwnableUnauthorizedAccount',
+      [minter]
     )
 
     // Withdraw the funds to the owner
     await proofOfBread.write.withdraw([owner, price], { account: owner })
 
     // Check the balance of the owner after the withdrawal
-    const afterBalance = await (await hre.viem.getPublicClient()).getBalance({
+    const afterBalance = await publicClient.getBalance({
       address: owner,
     })
 
     // The owner should have more funds after the withdrawal
     // It's not exactly the price of the bread because of gas fees
-    expect(Number(afterBalance)).to.be.gt(Number(beforeBalance))
+    assert.ok(afterBalance > beforeBalance)
   })
 
   it('should revert when trying to use the same claimId twice', async () => {
@@ -211,7 +222,7 @@ describe('ProofOfBread.sol tests', () => {
       }
     )
 
-    await expect(collectBreadCall).to.be.fulfilled
+    await collectBreadCall
 
     const collectBreadCall2 = proofOfBread.write.collectBread(
       [minter, 1n, encodedMessageAndData],
@@ -220,9 +231,13 @@ describe('ProofOfBread.sol tests', () => {
       }
     )
 
-    await expect(collectBreadCall2).to.be.rejectedWith('Unauthorized()')
+    await viem.assertions.revertWithCustomError(
+      collectBreadCall2,
+      proofOfBread,
+      'Unauthorized'
+    )
 
     const balanceOf = await proofOfBread.read.balanceOf([minter, 1n])
-    expect(balanceOf).to.be.equal(1n)
+    assert.equal(balanceOf, 1n)
   })
 })

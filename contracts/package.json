@@ -1,9 +1,10 @@
 {
   "name": "contracts",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "hardhat node",
-    "compile": "hardhat compile",
+    "compile": "hardhat build",
     "test": "hardhat test",
     "deploy:bread-base": "hardhat run scripts/deploy-bread.ts --network base",
     "deploy:bread-baseSepolia": "hardhat run scripts/deploy-bread.ts --network baseSepolia",
@@ -13,24 +14,17 @@
     "deploy:proofofbread-baseSepolia": "hardhat run scripts/deploy-proofofbread.ts --network baseSepolia",
     "deploy:crosschainbread-base": "hardhat run scripts/deploy-crosschainbread.ts --network base",
     "deploy:crosschainbread-baseSepolia": "hardhat run scripts/deploy-crosschainbread.ts --network baseSepolia",
-    "typecheck": "hardhat compile --quiet && tsc"
+    "typecheck": "hardhat build --quiet && tsc"
   },
   "devDependencies": {
-    "@nomicfoundation/hardhat-ignition-viem": "^0.15.17",
-    "@nomicfoundation/hardhat-network-helpers": "^1.1.2",
-    "@nomicfoundation/hardhat-toolbox-viem": "^4.1.2",
-    "@nomicfoundation/hardhat-verify": "^2.1.4",
-    "@nomicfoundation/hardhat-viem": "^2.1.5",
-    "@types/chai": "^4.3.20",
-    "@types/chai-as-promised": "^7.1.8",
-    "@types/mocha": "^10.0.10",
+    "@nomicfoundation/hardhat-network-helpers": "^3.0.12",
+    "@nomicfoundation/hardhat-node-test-runner": "^3.1.3",
+    "@nomicfoundation/hardhat-verify": "^3.1.5",
+    "@nomicfoundation/hardhat-viem": "^3.1.0",
+    "@nomicfoundation/hardhat-viem-assertions": "^3.1.5",
     "@types/node": "catalog:",
-    "chai": "^4.5.0",
     "dotenv": "^16.6.1",
-    "hardhat": "^2.29.1",
-    "hardhat-gas-reporter": "^2.3.0",
-    "solidity-coverage": "^0.8.17",
-    "ts-node": "^10.9.2",
+    "hardhat": "^3.24.0",
     "typescript": "catalog:",
     "viem": "catalog:"
   },

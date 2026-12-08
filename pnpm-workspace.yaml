@@ -7,10 +7,11 @@ packages:
 catalog:
   "@types/node": ^24.19.2
   typescript: ^5.9.3
-  viem: ^2.55.19
+  viem: ^2.58.10
 
 allowBuilds:
   bufferutil: true
+  esbuild: false
   keccak: true
   secp256k1: true
   utf-8-validate: true
@@ -25,12 +26,10 @@ packageExtensions:
 
 overrides:
   "axios@>=1.0.0 <1.20.0": 1.20.0
-  "bn.js@<4.12.3": 4.12.3
-  "cookie@<0.7.0": 0.7.0
-  "diff@>=6.0.0 <8.0.3": 8.0.3
-  "lodash@>=4.0.0 <4.18.1": 4.18.1
-  "serialize-javascript@<7.1.3": 7.1.3
-  "tmp@<0.2.7": 0.2.7
   "use-sync-external-store@<1.6.0": 1.6.0
-  "uuid@<11.1.1": 11.1.1
-  "ws@>=8.0.0 <8.23.0": 8.23.0
+
+permissions:
+  "@reown/appkit":
+    build: false
+  hardhat:
+    skills: false

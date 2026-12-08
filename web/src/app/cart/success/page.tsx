@@ -2,12 +2,12 @@
 
 import JSConfetti from 'js-confetti'
 import { useEffect, useRef } from 'react'
-import { useAccount } from 'wagmi'
+import { useConnection } from 'wagmi'
 
 import { useCart } from '@/hooks/useCart'
 
 export default function Success() {
-  const { address } = useAccount()
+  const { address } = useConnection()
   const { cart, removeFromCart } = useCart()
   const jsConfettiRef = useRef<JSConfetti | null>(null)
 

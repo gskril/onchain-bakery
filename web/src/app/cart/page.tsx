@@ -1,13 +1,12 @@
 'use client'
 
-import { useConnectModal } from '@rainbow-me/rainbowkit'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import {
-  useAccount,
   useChainId,
+  useConnection,
   useSignMessage,
   useSwitchChain,
   useWaitForTransactionReceipt,
@@ -15,9 +14,9 @@ import {
 } from 'wagmi'
 
 import { Button } from '@/components/Button'
+import { useConnectModal, WalletProfile } from '@/components/ConnectWallet'
 import { Modal } from '@/components/Modal'
 import { Spinner } from '@/components/Spinner'
-import { WalletProfile } from '@/components/WalletProfile'
 import { useCart } from '@/hooks/useCart'
 import { useCheckout, useInitialCheckoutData } from '@/hooks/useCheckout'
 import { useCreateWallet } from '@/hooks/useCreateWallet'
@@ -28,11 +27,11 @@ import { cn } from '@/lib/utils'
 import { createCheckoutSession, savePhoneNumber } from './actions'
 
 export default function Cart() {
-  const { address } = useAccount()
+  const { address } = useConnection()
   const chainId = useChainId()
   const { cart, removeFromCart } = useCart()
   const { openConnectModal } = useConnectModal()
-  const { switchChain } = useSwitchChain()
+  const { mutate: switchChain } = useSwitchChain()
   const contract = useWriteContract()
   const inventory = useInventory({ tokenIds: cart })
   const { createWallet } = useCreateWallet()
@@ -268,7 +267,7 @@ export default function Cart() {
                             onClick={() => {
                               if (!simulation?.request) return
 
-                              contract.writeContract(simulation.request)
+                              contract.mutate(simulation.request)
                             }}
                           >
                             Pay with ETH
@@ -313,7 +312,7 @@ function PhoneCollection({
 }: {
   refetchOrderRequest: () => void
 }) {
-  const { signMessage, isPending, data, reset } = useSignMessage()
+  const { mutate: signMessage, isPending, data, reset } = useSignMessage()
   const [state, formAction] = useActionState(savePhoneNumber, { ok: false })
   const formRef = useRef<HTMLFormElement>(null)
 
@@ -365,7 +364,7 @@ function FormInputs({
   signature?: string
   signatureIsPending: boolean
 }) {
-  const { address } = useAccount()
+  const { address } = useConnection()
   const { pending } = useFormStatus()
 
   return (
@@ -397,7 +396,7 @@ function StripeForm({
   inStockCartItems?: bigint[]
   text: string
 }) {
-  const { address } = useAccount()
+  const { address } = useConnection()
 
   if (!inStockCartItems?.length) {
     console.error('Unable to show Stripe form')

@@ -1,4 +1,3 @@
-import '@rainbow-me/rainbowkit/styles.css'
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import PlausibleProvider from 'next-plausible'

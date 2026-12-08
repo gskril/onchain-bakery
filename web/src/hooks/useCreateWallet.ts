@@ -1,16 +1,18 @@
 import { useCallback } from 'react'
-import { useConnect } from 'wagmi'
+import { useConnect, useConnectors } from 'wagmi'
 
 export function useCreateWallet() {
-  const { connectors, connect } = useConnect()
+  const connectors = useConnectors()
+  const { mutate: connect } = useConnect()
 
   const createWallet = useCallback(() => {
-    const coinbaseWalletConnector = connectors.find(
-      (connector) => connector.id === 'coinbaseWalletSDK'
+    // Base Account (formerly Coinbase Smart Wallet) creates a passkey-backed account in a popup
+    const baseAccountConnector = connectors.find(
+      (connector) => connector.id === 'baseAccount'
     )
 
-    if (coinbaseWalletConnector) {
-      connect({ connector: coinbaseWalletConnector })
+    if (baseAccountConnector) {
+      connect({ connector: baseAccountConnector })
     }
   }, [connectors, connect])
 

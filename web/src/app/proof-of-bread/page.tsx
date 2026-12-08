@@ -4,7 +4,7 @@ import JSConfetti from 'js-confetti'
 import NextError from 'next/error'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { useAccount, useEnsName } from 'wagmi'
+import { useConnection, useEnsName } from 'wagmi'
 
 import { ButtonFilled } from '@/components/Button'
 import { Logo } from '@/components/Logo'
@@ -107,7 +107,7 @@ function MintForm({
 }
 
 function MintFormInputs({ ok, tokenId }: { ok: boolean; tokenId: string }) {
-  const { address } = useAccount()
+  const { address } = useConnection()
   const ensName = useEnsName({ address, chainId: 1 })
 
   const { pending } = useFormStatus()

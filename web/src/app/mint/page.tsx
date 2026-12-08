@@ -1,34 +1,34 @@
 'use client'
 
-import { useConnectModal } from '@rainbow-me/rainbowkit'
 import JSConfetti from 'js-confetti'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { openMinterContract } from 'shared/contracts'
 import { parseEther } from 'viem'
 import {
-  useAccount,
   useChainId,
+  useConnection,
   useSwitchChain,
   useWaitForTransactionReceipt,
   useWriteContract,
 } from 'wagmi'
 
 import { ButtonFilled, buttonFilledStyles } from '@/components/Button'
-import { WalletProfile } from '@/components/WalletProfile'
+import { useConnectModal, WalletProfile } from '@/components/ConnectWallet'
 import { primaryChain } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
 // TODO: Break this file into smaller components since it's basically the same as /proof-of-bread
 export default function LaunchNFT() {
   const chainId = useChainId()
-  const { address } = useAccount()
+  const { address } = useConnection()
   const jsConfettiRef = useRef<JSConfetti | null>(null)
 
   const [isMounted, setIsMounted] = useState(false)
   useEffect(() => setIsMounted(true), [])
 
-  const { switchChain, isPending: switchChainIsPending } = useSwitchChain()
+  const { mutate: switchChain, isPending: switchChainIsPending } =
+    useSwitchChain()
   const { openConnectModal } = useConnectModal()
 
   const tx = useWriteContract()
@@ -175,7 +175,7 @@ export default function LaunchNFT() {
 
                 <ButtonFilled
                   onClick={() => {
-                    tx.writeContract({
+                    tx.mutate({
                       ...openMinterContract,
                       functionName: 'mint',
                       args: [address, BigInt(1), BigInt(1)],

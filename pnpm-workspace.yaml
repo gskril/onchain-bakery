@@ -7,7 +7,7 @@ packages:
 catalog:
   "@types/node": ^24.19.2
   typescript: ^5.9.3
-  viem: ^2.55.19
+  viem: ^2.58.10
 
 allowBuilds:
   bufferutil: true
@@ -37,5 +37,7 @@ overrides:
   "ws@>=8.0.0 <8.23.0": 8.23.0
 
 permissions:
+  "@reown/appkit":
+    build: false
   hardhat:
     skills: false

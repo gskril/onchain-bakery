@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { breadContract } from 'shared/contracts'
 import { type Hex, publicActions } from 'viem'
 import { formatEther } from 'viem/utils'
-import { useAccount, usePublicClient } from 'wagmi'
+import { useConnection, usePublicClient } from 'wagmi'
 
 import { primaryChain } from '@/lib/constants'
 import { toUsdValue } from '@/lib/pricing'
@@ -15,7 +15,7 @@ import { getInventory } from './useInventory'
 import { getOrderRequest } from './useRequestOrder'
 
 export function useCheckout() {
-  const { address } = useAccount()
+  const { address } = useConnection()
   const { cart } = useCart()
 
   const viemClient = usePublicClient({

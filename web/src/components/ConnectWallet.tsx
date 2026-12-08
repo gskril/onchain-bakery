@@ -15,14 +15,13 @@ import {
   useConnection,
   useConnectors,
   useDisconnect,
-  useEnsAvatar,
-  useEnsName,
   useSwitchChain,
 } from 'wagmi'
 
 import { Button } from '@/components/Button'
 import { Spinner } from '@/components/Spinner'
 import { primaryChain } from '@/lib/constants'
+import { usePrimaryName } from '@/lib/ens'
 import { cn, truncateAddress } from '@/lib/utils'
 
 type ConnectWalletContextValue = {
@@ -149,13 +148,7 @@ export function WalletProfile({
 }
 
 function useEnsProfile(address?: `0x${string}`) {
-  const { data: ensName } = useEnsName({ address, chainId: 1 })
-
-  const { data: ensAvatar } = useEnsAvatar({
-    name: ensName || undefined,
-    chainId: 1,
-  })
-
+  const { name: ensName, avatar: ensAvatar } = usePrimaryName(address)
   return { ensName, ensAvatar }
 }
 

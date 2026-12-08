@@ -1,13 +1,15 @@
-import hre from 'hardhat'
+import { network } from 'hardhat'
 
-export async function getDeployerWalletClient() {
-  const [walletClient] = await hre.viem.getWalletClients()
+export async function getDeployerClients() {
+  const connection = await network.getOrCreate()
+  const publicClient = await connection.viem.getPublicClient()
+  const [walletClient] = await connection.viem.getWalletClients()
 
   if (!walletClient) {
     throw new Error(
-      `No deployer account for network "${hre.network.name}". Set DEPLOYER_KEY in contracts/.env`
+      `No deployer account for network "${connection.networkName}". Set DEPLOYER_KEY in contracts/.env`
     )
   }
 
-  return walletClient
+  return { publicClient, walletClient }
 }

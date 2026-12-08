@@ -1,11 +1,11 @@
 import hre from 'hardhat'
 
-import { getDeployerWalletClient } from './wallet'
+import { getDeployerClients } from './wallet'
 
 async function main() {
-  const walletClient = await getDeployerWalletClient()
+  const { walletClient } = await getDeployerClients()
 
-  const contract = hre.artifacts.readArtifactSync('ProofOfBread')
+  const contract = await hre.artifacts.readArtifact('ProofOfBread')
 
   const tokenId = 3n
   const recipients = ['0x179A862703a4adfb29896552DF9e307980D19285'] as const

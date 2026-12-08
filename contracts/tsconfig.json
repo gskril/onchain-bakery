@@ -1,10 +1,4 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": {
-    // Hardhat 2 loads its config and scripts through ts-node as CommonJS
-    "module": "commonjs",
-    "moduleResolution": "node10",
-    "verbatimModuleSyntax": false
-  },
   "exclude": ["node_modules", "cache", "coverage"]
 }

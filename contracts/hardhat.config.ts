@@ -1,46 +1,54 @@
-import '@nomicfoundation/hardhat-toolbox-viem'
-import '@nomicfoundation/hardhat-verify'
+import hardhatNetworkHelpers from '@nomicfoundation/hardhat-network-helpers'
+import hardhatNodeTestRunner from '@nomicfoundation/hardhat-node-test-runner'
+import hardhatVerify from '@nomicfoundation/hardhat-verify'
+import hardhatViem from '@nomicfoundation/hardhat-viem'
+import hardhatViemAssertions from '@nomicfoundation/hardhat-viem-assertions'
 import 'dotenv/config'
-import type { HardhatUserConfig } from 'hardhat/config'
+import { defineConfig } from 'hardhat/config'
 
-const { DEPLOYER_KEY, BASESCAN_API_KEY } = process.env
+const { DEPLOYER_KEY, ETHERSCAN_API_KEY, BASESCAN_API_KEY } = process.env
 
 // Keys are only required for deploying and verifying, so local compiling and testing work without a .env file
 const accounts = DEPLOYER_KEY ? [DEPLOYER_KEY] : []
 
-const config: HardhatUserConfig = {
+export default defineConfig({
+  plugins: [
+    hardhatViem,
+    hardhatViemAssertions,
+    hardhatNetworkHelpers,
+    hardhatNodeTestRunner,
+    hardhatVerify,
+  ],
   networks: {
     base: {
+      type: 'http',
+      chainType: 'op',
       url: 'https://mainnet.base.org',
       accounts,
     },
     baseSepolia: {
+      type: 'http',
+      chainType: 'op',
       url: 'https://sepolia.base.org',
       accounts,
     },
   },
   solidity: {
-    compilers: [
-      {
-        version: '0.8.21',
-        settings: {
-          optimizer: {
-            enabled: true,
-            runs: 100000,
-          },
-        },
+    version: '0.8.21',
+    settings: {
+      optimizer: {
+        enabled: true,
+        runs: 100000,
       },
-    ],
+    },
   },
-  etherscan: {
-    apiKey: {
-      base: BASESCAN_API_KEY ?? '',
-      baseSepolia: BASESCAN_API_KEY ?? '',
+  verify: {
+    etherscan: {
+      // Etherscan's V2 API uses one key for every chain, including Base. BASESCAN_API_KEY is still read so existing .env files keep working
+      apiKey: ETHERSCAN_API_KEY ?? BASESCAN_API_KEY ?? '',
     },
   },
   paths: {
     sources: './src',
   },
-}
-
-export default config
+})

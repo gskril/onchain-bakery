@@ -1,13 +1,13 @@
+import { verifyContract } from '@nomicfoundation/hardhat-verify/verify'
 import hre from 'hardhat'
 import { encodeAbiParameters, encodePacked } from 'viem'
 
 import { create2Factory } from './create2'
 import { generateCreate2Salt } from './vanity'
-import { getDeployerWalletClient } from './wallet'
+import { getDeployerClients } from './wallet'
 
 async function main() {
-  const publicClient = await hre.viem.getPublicClient()
-  const walletClient = await getDeployerWalletClient()
+  const { publicClient, walletClient } = await getDeployerClients()
 
   const args = [
     '0xb163A4e39f5CbeC87769D0FEb68169F7C0BA3b5b', // _owner (gskril.eth)
@@ -50,10 +50,10 @@ async function main() {
     // Wait 10 seconds for block explorers to index the deployment
     await new Promise((resolve) => setTimeout(resolve, 10_000))
 
-    await hre.run('verify:verify', {
-      address: expectedAddress,
-      constructorArguments: args,
-    })
+    await verifyContract(
+      { address: expectedAddress, constructorArgs: [...args] },
+      hre
+    )
   } catch (error) {
     console.error(error)
   }

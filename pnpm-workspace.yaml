@@ -11,6 +11,7 @@ catalog:
 
 allowBuilds:
   bufferutil: true
+  esbuild: false
   keccak: true
   secp256k1: true
   utf-8-validate: true
@@ -34,3 +35,7 @@ overrides:
   "use-sync-external-store@<1.6.0": 1.6.0
   "uuid@<11.1.1": 11.1.1
   "ws@>=8.0.0 <8.23.0": 8.23.0
+
+permissions:
+  hardhat:
+    skills: false

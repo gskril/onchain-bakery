@@ -194,7 +194,6 @@ catalogs:
       version: 2.58.10
 
 overrides:
-  axios@>=1.0.0 <1.20.0: 1.20.0
   use-sync-external-store@<1.6.0: 1.6.0
   '@reown/appkit-wallet>zod': ^4.6.7
 
@@ -2036,7 +2035,7 @@ packages:
     resolution: {integrity: sha512-aR99oXhpEDGo0UuAlYcn2iGRds30k366Zfa05XWScR9QaQD4JYiP3/1Qt1u7YlefUOK+cn0CcwoL1oefavQUlQ==}
     deprecated: axios-retry is no longer maintained. See https://github.com/softonic/axios-retry for alternatives.
     peerDependencies:
-      axios: 1.20.0
+      axios: 0.x || 1.x
 
   axios@1.20.0:
     resolution: {integrity: sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==}

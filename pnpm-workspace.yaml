@@ -16,14 +16,6 @@ allowBuilds:
   secp256k1: true
   utf-8-validate: true
 
-packageExtensions:
-  "@coinbase/cdp-sdk@1.55.0":
-    dependencies:
-      "@x402/core": 2.21.0
-      "@x402/evm": 2.21.0
-      "@x402/extensions": 2.21.0
-      "@x402/svm": 2.21.0
-
 overrides:
   "use-sync-external-store@<1.6.0": 1.6.0
   "@reown/appkit-wallet>zod": ^4.6.7

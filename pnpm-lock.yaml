@@ -197,8 +197,6 @@ overrides:
   use-sync-external-store@<1.6.0: 1.6.0
   '@reown/appkit-wallet>zod': ^4.6.7
 
-packageExtensionsChecksum: sha256-YFKu1TFAaT7Z1oP7JBGPWAjRoZkl49BNvnJV3E51kI4=
-
 importers:
 
   .:

@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "typecheck": "next typegen && tsc"
+    "typecheck": "next typegen && tsc",
+    "test": "node --test 'test/*.test.ts'"
   },
   "dependencies": {
     "@base-org/account": "^2.6.0",

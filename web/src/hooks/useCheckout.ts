@@ -121,6 +121,8 @@ async function getInitialCheckoutData(cart: bigint[], address: Hex) {
   const orderPriceFormatted = formatEther(orderPriceRaw)
   const discountFormatted = formatEther(discountRaw)
   const usdValue = toUsdValue(orderPriceRaw, ethPrice)
+  // Card orders can't use credit, so they are charged the full price
+  const cardUsdValue = toUsdValue(orderPriceRaw + discountRaw, ethPrice)
 
   return {
     ethPrice,
@@ -131,5 +133,6 @@ async function getInitialCheckoutData(cart: bigint[], address: Hex) {
     orderPriceFormatted,
     discountRaw,
     discountFormatted,
+    cardUsdValue,
   }
 }

@@ -28,11 +28,9 @@ const deploy = async () => {
 const signOrder = async ({
   relativeTimestamp = 0,
   minter,
-  claimId,
 }: {
   relativeTimestamp: number
   minter?: Address
-  claimId?: string
 }) => {
   const messageToSign = encodeAbiParameters(
     [
@@ -42,7 +40,7 @@ const signOrder = async ({
     ],
     [
       minter || signer,
-      toHex(claimId || 'hi', { size: 32 }),
+      toHex('hi', { size: 32 }),
       BigInt(Math.floor(Date.now() / 1000) + relativeTimestamp),
     ]
   )
@@ -61,7 +59,7 @@ const signOrder = async ({
     [messageToSign, signedMessage]
   )
 
-  return { messageToSign, signedMessage, encodedMessageAndData }
+  return { encodedMessageAndData }
 }
 
 describe('ProofOfBread.sol tests', () => {
@@ -173,7 +171,6 @@ describe('ProofOfBread.sol tests', () => {
       address: owner,
     })
 
-    // Check the balance of the contract
     const contractBalance = await publicClient.getBalance({
       address: proofOfBread.address,
     })
@@ -186,7 +183,6 @@ describe('ProofOfBread.sol tests', () => {
       account: minter,
     })
 
-    // The minter should not be able to withdraw the funds
     await viem.assertions.revertWithCustomErrorWithArgs(
       withdrawCall,
       proofOfBread,
@@ -194,10 +190,8 @@ describe('ProofOfBread.sol tests', () => {
       [minter]
     )
 
-    // Withdraw the funds to the owner
     await proofOfBread.write.withdraw([owner, price], { account: owner })
 
-    // Check the balance of the owner after the withdrawal
     const afterBalance = await publicClient.getBalance({
       address: owner,
     })

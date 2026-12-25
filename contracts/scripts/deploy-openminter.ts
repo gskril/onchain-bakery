@@ -25,7 +25,6 @@ async function main() {
   const { salt, expectedAddress } = await generateCreate2Salt({
     vanity: '0xB2EAD',
     initCode,
-    caseSensitive: true,
     startingIteration: 19061000,
   })
 
@@ -52,8 +51,6 @@ async function main() {
   }
 }
 
-// We recommend this pattern to be able to use async/await everywhere
-// and properly handle errors.
 main().catch((error) => {
   console.error(error)
   process.exitCode = 1

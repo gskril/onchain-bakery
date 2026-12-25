@@ -1,5 +1,5 @@
 import hre from 'hardhat'
-import { encodeAbiParameters, encodePacked, keccak256 } from 'viem/utils'
+import { encodeAbiParameters, encodePacked } from 'viem/utils'
 
 export async function getCrossChainBreadDeploymentInfo() {
   const args = [
@@ -17,7 +17,5 @@ export async function getCrossChainBreadDeploymentInfo() {
 
   const initCode = encodePacked(['bytes', 'bytes'], [bytecode, abiEncodedArgs])
 
-  const initCodeHash = keccak256(initCode)
-
-  return { args, initCode, initCodeHash }
+  return { args, initCode }
 }

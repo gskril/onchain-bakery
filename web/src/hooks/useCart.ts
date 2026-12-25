@@ -10,8 +10,6 @@ export function useCart() {
 
   const addToCart = useCallback(
     (item: bigint) => {
-      console.log(item, cart.includes(item))
-
       // avoid duplicates
       if (!cart.includes(item)) {
         setCart((prevCart) => [...prevCart, Number(item)])

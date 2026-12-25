@@ -1,41 +1,17 @@
 'use client'
 
-import JSConfetti from 'js-confetti'
-import NextError from 'next/error'
-import { useActionState, useEffect, useRef, useState } from 'react'
+import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { useConnection, useEnsName } from 'wagmi'
 
 import { ButtonFilled } from '@/components/Button'
 import { Logo } from '@/components/Logo'
+import { useBreadConfetti } from '@/hooks/useBreadConfetti'
 
 import { claimProofOfBread } from './actions'
 
 export default function ProofOfBread() {
-  const jsConfettiRef = useRef<JSConfetti | null>(null)
-  const [isSuccess, setIsSuccess] = useState(false)
   const tokenId = '4'
-
-  useEffect(() => {
-    if (isSuccess) {
-      jsConfettiRef.current = new JSConfetti()
-
-      const timeoutId = setTimeout(() => {
-        if (jsConfettiRef.current) {
-          jsConfettiRef.current.addConfetti({
-            emojis: ['🍞'],
-            confettiNumber: 35,
-          })
-        }
-      }, 0)
-
-      return () => clearTimeout(timeoutId)
-    }
-  }, [isSuccess])
-
-  if (!tokenId) {
-    return <NextError statusCode={400} />
-  }
 
   return (
     <div className="bg-brand-background-secondary mx-auto flex min-h-svh flex-col items-center overflow-hidden px-6 py-11">
@@ -65,33 +41,22 @@ export default function ProofOfBread() {
 
       <div className="max-w-96 text-center">
         <span className="font-pangram mb-1 block text-3xl font-extrabold">
-          Proof of Bread {tokenId && `#${tokenId}`}
+          Proof of Bread #{tokenId}
         </span>
 
         <p className="text-lg">
           Collect this NFT as proof that you ate bread today.
         </p>
 
-        <MintForm setIsSuccess={setIsSuccess} tokenId={tokenId} />
+        <MintForm tokenId={tokenId} />
       </div>
     </div>
   )
 }
 
-function MintForm({
-  setIsSuccess,
-  tokenId,
-}: {
-  setIsSuccess: (isSuccess: boolean) => void
-  tokenId: string
-}) {
+function MintForm({ tokenId }: { tokenId: string }) {
   const [state, formAction] = useActionState(claimProofOfBread, { ok: false })
-
-  useEffect(() => {
-    if (state.ok) {
-      setIsSuccess(true)
-    }
-  }, [state.ok])
+  useBreadConfetti(state.ok)
 
   return (
     <>

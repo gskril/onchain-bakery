@@ -5,9 +5,6 @@
   position: relative;
 
   --slide-size: 100%;
-  --text-body: rgb(54, 49, 61);
-  --text-high-contrast: rgb(49, 49, 49);
-  --detail-medium-contrast: rgb(234, 234, 234);
   --text-high-contrast-rgb-value: 49, 49, 49;
 }
 
@@ -91,13 +88,11 @@
   background: url('/carousel/dot1-filled.svg');
 }
 
-.embla__dot:nth-child(2),
-.embla__dot:nth-child(5) {
+.embla__dot:nth-child(2) {
   background: url('/carousel/dot2.svg');
 }
 
-.embla__dot--selected:nth-child(2),
-.embla__dot--selected:nth-child(5) {
+.embla__dot--selected:nth-child(2) {
   background: url('/carousel/dot2-filled.svg');
 }
 

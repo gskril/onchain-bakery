@@ -6,7 +6,6 @@ type Product = {
   image: string
   description: string
   ingredients?: string
-  illustration?: string
 }
 
 export const products: Product[] = [

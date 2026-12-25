@@ -70,7 +70,6 @@ export function ButtonFilled({
   return (
     <button
       className={cn(buttonFilledStyles({ variant, className }))}
-      {...props}
       disabled={props.disabled || loading}
       {...props}
     >

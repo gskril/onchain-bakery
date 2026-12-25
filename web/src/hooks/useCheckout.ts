@@ -41,19 +41,6 @@ export function useCheckout() {
         }),
       ])
 
-      const [canOrder, usedClaim] = await Promise.all([
-        viemClient.readContract({
-          ...breadContract,
-          functionName: 'canOrder',
-          args: [address, orderRequest.encodedMessageAndData],
-        }),
-        viemClient.readContract({
-          ...breadContract,
-          functionName: 'usedClaims',
-          args: [orderRequest.claimId],
-        }),
-      ])
-
       const simulation = await viemClient.simulateContract({
         ...breadContract,
         functionName: 'buyBread',
@@ -70,8 +57,6 @@ export function useCheckout() {
         balance,
         hasSufficientBalance: balance > orderPriceRaw,
         orderRequest,
-        canOrder,
-        usedClaim,
         simulation,
       }
     },
@@ -95,14 +80,9 @@ async function getInitialCheckoutData(cart: bigint[], address: Hex) {
   const ethPrice = await getEthPrice()
   const inventory = await getInventory({ tokenIds: cart })
 
-  const areAllCartItemsInStock = inventory.every(
-    (item) => item.quantity.formatted > 0
-  )
-
-  const cartItemIdsInStock =
-    inventory
-      ?.filter((product) => product.quantity.formatted > 0)
-      .map((product) => product.id) || []
+  const cartItemIdsInStock = inventory
+    .filter((product) => product.quantity.formatted > 0)
+    .map((product) => product.id)
 
   const viemClient = wagmiConfig
     .getClient({ chainId: primaryChain.id })
@@ -123,10 +103,8 @@ async function getInitialCheckoutData(cart: bigint[], address: Hex) {
   const usdValue = toUsdValue(orderPriceRaw, ethPrice)
 
   return {
-    ethPrice,
     usdValue,
     cartItemIdsInStock,
-    areAllCartItemsInStock,
     orderPriceRaw,
     orderPriceFormatted,
     discountRaw,

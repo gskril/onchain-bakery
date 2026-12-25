@@ -1,5 +1,3 @@
-'server-only'
-
 import createTwilio from 'twilio'
 
 export const twilio = createTwilio(

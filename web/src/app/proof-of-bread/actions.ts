@@ -69,7 +69,7 @@ export async function claimProofOfBread(
     try {
       // Try to resolve ENS name
       const ensAddress = await mainnetClient.getEnsAddress({
-        name: addressOrName as Hex,
+        name: addressOrName,
       })
 
       if (!ensAddress) {

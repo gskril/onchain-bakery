@@ -42,11 +42,9 @@ export async function getInventory({ tokenIds }: Props) {
     return {
       ...product,
       quantity: {
-        raw: inventory[index].quantity,
         formatted: Number(inventory[index].quantity),
       },
       price: {
-        raw: inventory[index].price,
         formatted: Number(formatEther(inventory[index].price)),
       },
     }

@@ -79,9 +79,6 @@ export function ConnectWalletProvider({
   )
 }
 
-/**
- * Drop-in replacement for RainbowKit's `<ConnectButton />`.
- */
 export function ConnectButton() {
   const { address, chainId, isConnected } = useConnection()
   const { openConnectModal } = useConnectModal()
@@ -119,7 +116,7 @@ export function WalletProfile({
   className,
 }: { address?: `0x${string}` } & React.HTMLAttributes<HTMLButtonElement>) {
   const { openAccountModal } = useAccountModal()
-  const { ensName, ensAvatar } = useEnsProfile(address)
+  const { name: ensName, avatar: ensAvatar } = usePrimaryName(address)
 
   const [isMounted, setIsMounted] = useState(false)
   useEffect(() => setIsMounted(true), [])
@@ -145,11 +142,6 @@ export function WalletProfile({
       </span>
     </button>
   )
-}
-
-function useEnsProfile(address?: `0x${string}`) {
-  const { name: ensName, avatar: ensAvatar } = usePrimaryName(address)
-  return { ensName, ensAvatar }
 }
 
 function Dialog({
@@ -234,10 +226,7 @@ function ConnectModal({
     if (open) reset()
   }, [open, reset])
 
-  const visibleConnectors = useMemo(
-    () => sortConnectors(connectors),
-    [connectors]
-  )
+  const visibleConnectors = sortConnectors(connectors)
 
   const pendingConnector = connect.isPending
     ? connect.variables?.connector
@@ -302,7 +291,7 @@ function AccountModal({
   onClose: () => void
 }) {
   const { address, chainId, connector } = useConnection()
-  const { ensName, ensAvatar } = useEnsProfile(address)
+  const { name: ensName, avatar: ensAvatar } = usePrimaryName(address)
   const disconnect = useDisconnect()
   const switchChain = useSwitchChain()
   const [copied, setCopied] = useState(false)

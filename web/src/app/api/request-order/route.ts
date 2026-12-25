@@ -28,7 +28,6 @@ export async function POST(req: NextRequest) {
 
   const { account, ids, quantities } = safeParse.data
 
-  // Make sure that no quantity is greater than 1
   if (quantities.some((quantity) => quantity > 1)) {
     return NextResponse.json({ error: 'Quantity must be 1' }, { status: 400 })
   }

@@ -241,17 +241,11 @@ export default function Cart() {
                     return <Spinner />
                   }
 
-                  const {
-                    hasSufficientBalance,
-                    orderRequest,
-                    canOrder,
-                    usedClaim,
-                    simulation,
-                  } = checkout.data ?? {}
+                  const { hasSufficientBalance, orderRequest, simulation } =
+                    checkout.data
 
                   return (
                     <>
-                      {/* Buttons */}
                       <div className="flex flex-col items-end gap-2 sm:flex-row">
                         <StripeForm
                           inStockCartItems={cartItemIdsInStock}
@@ -263,10 +257,7 @@ export default function Cart() {
                         {hasSufficientBalance && (
                           <Button
                             variant="filled"
-                            disabled={!simulation?.request}
                             onClick={() => {
-                              if (!simulation?.request) return
-
                               contract.mutate(simulation.request)
                             }}
                           >
@@ -275,23 +266,12 @@ export default function Cart() {
                         )}
                       </div>
 
-                      {/* Messages */}
                       <span className="text-right">
                         {(() => {
-                          if (usedClaim) {
-                            return 'Orders are limited to 1 per person per week.'
-                          }
-
-                          if (canOrder === false) {
-                            return 'You cannot place this order.'
-                          }
-
-                          if (orderRequest) {
-                            if (orderRequest.accountType === 'farcaster') {
-                              return "We'll send you order-related messages via Warpcast DCs."
-                            } else {
-                              return "We'll send you order-related messages via SMS."
-                            }
+                          if (orderRequest.accountType === 'farcaster') {
+                            return "We'll send you order-related messages via Warpcast DCs."
+                          } else {
+                            return "We'll send you order-related messages via SMS."
                           }
                         })()}
                       </span>

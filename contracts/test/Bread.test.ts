@@ -33,11 +33,9 @@ const deploy = async () => {
 const signOrder = async ({
   relativeTimestamp = 0,
   customer,
-  claimId,
 }: {
   relativeTimestamp: number
   customer?: Address
-  claimId?: string
 }) => {
   const messageToSign = encodeAbiParameters(
     [
@@ -47,7 +45,7 @@ const signOrder = async ({
     ],
     [
       customer || signer,
-      toHex(claimId || 'hi', { size: 32 }),
+      toHex('hi', { size: 32 }),
       BigInt(Math.floor(Date.now() / 1000) + relativeTimestamp),
     ]
   )
@@ -66,7 +64,7 @@ const signOrder = async ({
     [messageToSign, signedMessage]
   )
 
-  return { messageToSign, signedMessage, encodedMessageAndData }
+  return { encodedMessageAndData }
 }
 
 describe('Bread.sol tests', () => {
@@ -317,12 +315,10 @@ describe('Bread.sol tests', () => {
       }
     )
 
-    // Check the balance of the owner
     const beforeBalance = await publicClient.getBalance({
       address: manager,
     })
 
-    // Check the balance of the contract
     const contractBalance = await publicClient.getBalance({
       address: breadContract.address,
     })
@@ -335,7 +331,6 @@ describe('Bread.sol tests', () => {
       account: customer,
     })
 
-    // The customer should not be able to withdraw the funds
     await viem.assertions.revertWithCustomErrorWithArgs(
       withdrawCall,
       breadContract,
@@ -343,10 +338,8 @@ describe('Bread.sol tests', () => {
       [customer, MANAGER_ROLE]
     )
 
-    // Withdraw the funds to the owner
     await breadContract.write.withdraw([manager, price], { account: manager })
 
-    // Check the balance of the owner after the withdrawal
     const afterBalance = await publicClient.getBalance({
       address: manager,
     })

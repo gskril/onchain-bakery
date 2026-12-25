@@ -30,7 +30,7 @@ pnpm backend:start  # start the backend
 pnpm lint           # check formatting and lint with Biome
 pnpm lint:fix       # apply Biome's safe fixes and formatting
 pnpm typecheck      # typecheck every package
-pnpm test           # run the contract tests
+pnpm test           # run the contract and web tests
 ```
 
 Shared dependency versions (`viem`, `typescript`, `@types/node`) live in the `catalog` in `pnpm-workspace.yaml`, so packages reference them as `catalog:`.

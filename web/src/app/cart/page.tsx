@@ -44,6 +44,7 @@ export default function Cart() {
     orderPriceFormatted,
     discountRaw,
     discountFormatted,
+    cardUsdValue,
     cartItemIdsInStock,
   } = initialCheckoutData.data ?? {}
 
@@ -158,6 +159,13 @@ export default function Cart() {
                   Total: {orderPriceFormatted || '0.000'} ETH ($
                   {usdValue || '0'} USD)
                 </p>
+
+                {!!discountRaw && (
+                  <p>
+                    Discounts only apply when paying with ETH. Card total: $
+                    {cardUsdValue} USD
+                  </p>
+                )}
               </div>
 
               <div className="mt-12 flex flex-col items-end gap-2">

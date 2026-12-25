@@ -35,16 +35,17 @@ export function parseTokenIds(value: unknown): bigint[] | null {
 }
 
 /**
- * The onchain price of an order in wei, including any credit the account has.
+ * The full onchain price of a card order in wei. Credit is added back because
+ * `adminOrder`, which mints card orders, can't deduct it from the account.
  */
 export async function getOrderPriceWei(account: Address, tokenIds: bigint[]) {
-  const [priceWei] = await primaryClient.readContract({
+  const [priceWei, creditUsed] = await primaryClient.readContract({
     ...breadContract,
     functionName: 'price',
     args: [account, tokenIds, tokenIds.map(() => BigInt(1))],
   })
 
-  return priceWei
+  return priceWei + creditUsed
 }
 
 /**

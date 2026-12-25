@@ -36,6 +36,9 @@ jobs:
       - name: Typecheck
         run: pnpm -r --parallel --filter '!contracts' typecheck
 
+      - name: Test web
+        run: pnpm --filter web test
+
       - name: Build web
         run: pnpm web:build
         env:

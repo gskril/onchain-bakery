@@ -385,7 +385,7 @@ export default function AdminPage() {
             handler={() => {
               writeContract({
                 ...breadContract,
-                functionName: 'pause',
+                functionName: 'unpause',
               })
             }}
           />

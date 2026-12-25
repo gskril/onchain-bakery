@@ -1,7 +1,7 @@
 import './resolve.ts'
 
 import assert from 'node:assert/strict'
-import { beforeEach, describe, it } from 'node:test'
+import { beforeEach, describe, it, mock } from 'node:test'
 import Stripe from 'stripe'
 
 import { ethPrice, fake } from './fakes.ts'
@@ -59,6 +59,7 @@ async function deliver({
 
 beforeEach(() => {
   fake.reset()
+  mock.timers.reset()
 })
 
 describe('card order pricing', () => {
@@ -78,5 +79,76 @@ describe('card order pricing', () => {
     const res = await deliver({ amountTotal: fullPriceCents / 2 })
     assert.equal(res.status, 400)
     assert.equal(fake.mints, 0)
+  })
+})
+
+describe('card order minting', () => {
+  it('should mint once when an event is delivered again', async () => {
+    assert.equal((await deliver()).status, 200)
+    assert.equal((await deliver()).status, 200)
+    const type = 'checkout.session.async_payment_succeeded'
+    assert.equal((await deliver({ type })).status, 200)
+    assert.equal(fake.mints, 1)
+  })
+
+  it('should mint separate orders separately', async () => {
+    await deliver({ session: 'cs_1' })
+    await deliver({ session: 'cs_2' })
+    assert.equal(fake.mints, 2)
+  })
+
+  it('should mint once when deliveries overlap', async () => {
+    await Promise.allSettled([deliver(), deliver(), deliver()])
+    assert.equal((await deliver()).status, 200)
+    assert.equal(fake.mints, 1)
+  })
+
+  it('should mint once when the broadcast lands but its response is lost', async () => {
+    fake.nextBroadcast = 'lose-response'
+    await assert.rejects(deliver())
+    fake.finalize()
+    assert.equal((await deliver()).status, 200)
+    assert.equal(fake.mints, 1)
+  })
+
+  it('should recover when the broadcast never lands', async () => {
+    fake.nextBroadcast = 'drop'
+    await assert.rejects(deliver())
+    assert.equal(fake.mints, 0)
+    assert.equal((await deliver()).status, 200)
+    assert.equal(fake.mints, 1)
+  })
+
+  it('should sign again only once a lost nonce is final', async () => {
+    fake.nextBroadcast = 'drop'
+    await assert.rejects(deliver())
+    fake.mineOther()
+
+    await assert.rejects(deliver())
+    assert.equal(fake.mints, 0)
+
+    fake.finalize()
+    assert.equal((await deliver()).status, 200)
+    assert.equal(fake.mints, 1)
+  })
+
+  it('should sign again after a reverted mint is final', async () => {
+    fake.nextBroadcast = 'revert'
+    await assert.rejects(deliver())
+    fake.finalize()
+    assert.equal((await deliver()).status, 200)
+    assert.equal(fake.mints, 1)
+  })
+
+  it('should not sign again when the receipt may have been pruned', async () => {
+    mock.timers.enable({ apis: ['Date'], now: Date.now() })
+    fake.nextBroadcast = 'lose-response'
+    await assert.rejects(deliver())
+    fake.finalize()
+    fake.receiptsPruned = true
+
+    mock.timers.tick(5 * 60 * 60 * 1000)
+    await assert.rejects(deliver(), /by hand/)
+    assert.equal(fake.mints, 1)
   })
 })

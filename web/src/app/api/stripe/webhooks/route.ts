@@ -1,11 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { breadContract } from 'shared/contracts'
 import Stripe from 'stripe'
-import { createWalletClient, type Hex, http, isAddress } from 'viem'
-import { privateKeyToAccount } from 'viem/accounts'
+import { isAddress } from 'viem'
 
+import { mintCardOrder } from '@/lib/card-mint'
 import { getOrderPriceWei, parseTokenIds } from '@/lib/card-order'
-import { primaryChain } from '@/lib/constants'
 import { toUsdCents } from '@/lib/pricing'
 
 export const runtime = 'edge'
@@ -78,19 +76,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // TODO: create wallet client from the wagmi config
-    const walletClient = createWalletClient({
-      account: privateKeyToAccount(process.env.SIGNER_PRIVATE_KEY as Hex),
-      chain: primaryChain,
-      transport: http(),
-    })
-
-    // Mint NFTs
-    await walletClient.writeContract({
-      ...breadContract,
-      functionName: 'adminOrder',
-      args: [address, tokenIds, tokenIds.map(() => BigInt(1))],
-    })
+    await mintCardOrder(session.id, address, tokenIds)
   }
 
   return NextResponse.json({ message: 'Success!' }, { status: 200 })

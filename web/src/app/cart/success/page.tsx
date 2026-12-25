@@ -1,33 +1,19 @@
 'use client'
 
-import JSConfetti from 'js-confetti'
-import { useEffect, useRef } from 'react'
-import { useConnection } from 'wagmi'
+import { useEffect } from 'react'
 
+import { useBreadConfetti } from '@/hooks/useBreadConfetti'
 import { useCart } from '@/hooks/useCart'
 
 export default function Success() {
-  const { address } = useConnection()
   const { cart, removeFromCart } = useCart()
-  const jsConfettiRef = useRef<JSConfetti | null>(null)
 
   useEffect(() => {
     // Empty the cart after a successful purchase
     cart.map((item) => removeFromCart(item))
-
-    jsConfettiRef.current = new JSConfetti()
-
-    const timeoutId = setTimeout(() => {
-      if (jsConfettiRef.current) {
-        jsConfettiRef.current.addConfetti({
-          emojis: ['🍞'],
-          confettiNumber: 35,
-        })
-      }
-    }, 500)
-
-    return () => clearTimeout(timeoutId)
   }, [])
+
+  useBreadConfetti(true, 500)
 
   return (
     <main className="flex min-h-svh flex-col justify-between gap-12">
@@ -39,15 +25,6 @@ export default function Success() {
         <p className="mt-6 mb-3 text-lg">
           You should get a message from Greg shortly with next steps.
         </p>
-
-        {/* {isMounted && address && (
-            <a
-              className={buttonStyles()}
-              href={`https://rainbow.me/profile/${address}?family=base/${breadContract.address.toLowerCase()}`}
-            >
-              View NFTs
-            </a>
-          )} */}
       </div>
 
       <img

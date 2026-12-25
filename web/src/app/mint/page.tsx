@@ -1,8 +1,7 @@
 'use client'
 
-import JSConfetti from 'js-confetti'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { openMinterContract } from 'shared/contracts'
 import { parseEther } from 'viem'
 import {
@@ -15,6 +14,7 @@ import {
 
 import { ButtonFilled, buttonFilledStyles } from '@/components/Button'
 import { useConnectModal, WalletProfile } from '@/components/ConnectWallet'
+import { useBreadConfetti } from '@/hooks/useBreadConfetti'
 import { primaryChain } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
@@ -22,7 +22,6 @@ import { cn } from '@/lib/utils'
 export default function LaunchNFT() {
   const chainId = useChainId()
   const { address } = useConnection()
-  const jsConfettiRef = useRef<JSConfetti | null>(null)
 
   const [isMounted, setIsMounted] = useState(false)
   useEffect(() => setIsMounted(true), [])
@@ -33,23 +32,7 @@ export default function LaunchNFT() {
 
   const tx = useWriteContract()
   const receipt = useWaitForTransactionReceipt({ hash: tx.data })
-
-  useEffect(() => {
-    if (receipt.isSuccess) {
-      jsConfettiRef.current = new JSConfetti()
-
-      const timeoutId = setTimeout(() => {
-        if (jsConfettiRef.current) {
-          jsConfettiRef.current.addConfetti({
-            emojis: ['🍞'],
-            confettiNumber: 35,
-          })
-        }
-      }, 0)
-
-      return () => clearTimeout(timeoutId)
-    }
-  }, [receipt.isSuccess])
+  useBreadConfetti(receipt.isSuccess)
 
   if (!isMounted) return null
 
@@ -101,7 +84,6 @@ export default function LaunchNFT() {
                     href="/"
                     className={buttonFilledStyles({
                       variant: 'secondary',
-                      className: '',
                     })}
                   >
                     Go Home
@@ -136,7 +118,6 @@ export default function LaunchNFT() {
                     href="/"
                     className={buttonFilledStyles({
                       variant: 'secondary',
-                      className: '',
                     })}
                   >
                     Go Home
